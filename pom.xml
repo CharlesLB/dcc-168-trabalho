@@ -67,6 +67,45 @@
       </plugin>
 
       <!--
+        Teste de mutação (PITest), Parte III, com todos os operadores (Full Mutation):
+          III-A: mvn clean test-compile org.pitest:pitest-maven:mutationCoverage
+                   -DtargetTests="br.ufjf.dcc168.tictactoe.functional.*,br.ufjf.dcc168.tictactoe.structural.*"
+          III-B: mvn clean test-compile org.pitest:pitest-maven:mutationCoverage
+                 (TestSet-Func + TestSet-Estr + TestSet-Mut)
+        Relatório em target/pit-reports/index.html. Use sempre clean: classes compiladas pela IDE
+        (ecj) no target/ mudam o bytecode e, com ele, o número de mutantes.
+      -->
+      <plugin>
+        <groupId>org.pitest</groupId>
+        <artifactId>pitest-maven</artifactId>
+        <version>1.17.0</version>
+        <configuration>
+          <targetClasses>
+            <param>br.ufjf.dcc168.tictactoe.*</param>
+          </targetClasses>
+          <!-- domain/ dos testes é só infraestrutura (suites, gerador de tabelas, dublês) -->
+          <excludedTestClasses>
+            <param>br.ufjf.dcc168.tictactoe.domain.*</param>
+          </excludedTestClasses>
+          <mutators>
+            <mutator>ALL</mutator>
+          </mutators>
+          <outputFormats>
+            <param>HTML</param>
+            <param>XML</param>
+            <param>CSV</param>
+          </outputFormats>
+          <timestampedReports>false</timestampedReports>
+          <!--
+            Um mutante por processo: um mutante que trava o laço do console (TIMED_OUT) derrubaria
+            o processo e marcaria como RUN_ERROR os outros mutantes do mesmo lote.
+          -->
+          <mutationUnitSize>1</mutationUnitSize>
+          <threads>4</threads>
+        </configuration>
+      </plugin>
+
+      <!--
         mvn exec:java                     → joga no console
         mvn test-compile exec:java@report → gera tabelas e grafo em docs/reports/generated
       -->

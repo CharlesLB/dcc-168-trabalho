@@ -11,6 +11,7 @@ import br.ufjf.dcc168.tictactoe.domain.specification.EquivalenceClass;
 import br.ufjf.dcc168.tictactoe.domain.specification.InputCondition;
 import br.ufjf.dcc168.tictactoe.functional.ConsoleFunctionalTest;
 import br.ufjf.dcc168.tictactoe.functional.GameFunctionalTest;
+import br.ufjf.dcc168.tictactoe.mutation.ConsoleMutationTest;
 import br.ufjf.dcc168.tictactoe.structural.ConsoleIoStructuralTest;
 import br.ufjf.dcc168.tictactoe.structural.MainStructuralTest;
 import br.ufjf.dcc168.tictactoe.structural.PositionStructuralTest;
@@ -40,8 +41,8 @@ import java.util.stream.Collectors;
  *   <li>Tabela 1 (classes de equivalência): lida do enum {@link EquivalenceClass}.
  *   <li>Grafo de causa-efeito (.dot e .png) e tabela de decisão: lidos de {@link
  *       CauseEffectSpecification}.
- *   <li>Tabela 2 (casos de teste do TestSet-Func) e tabela do TestSet-Estr: lidas das anotações
- *       {@link TestCase}; a coluna "Saída Obtida" vem da execução real dos testes.
+ *   <li>Tabela 2 (casos de teste do TestSet-Func) e tabelas do TestSet-Estr e do TestSet-Mut: lidas
+ *       das anotações {@link TestCase}; a coluna "Saída Obtida" vem da execução real dos testes.
  * </ul>
  *
  * <p>Saída em docs/reports/generated/. O relatorio.md junta tudo, com a imagem do grafo.
@@ -60,6 +61,7 @@ public final class ReportGenerator {
                     "TestSet-Func",
                     "Tabela 2 – Casos de Teste (TestSet-Func)",
                     "tabela-2-testset-func.md",
+                    null,
                     GameFunctionalTest.class,
                     ConsoleFunctionalTest.class);
 
@@ -68,9 +70,18 @@ public final class ReportGenerator {
                     "TestSet-Estr",
                     "Casos de Teste (TestSet-Estr)",
                     "tabela-testset-estr.md",
+                    "Requisito Estrutural Coberto",
                     PositionStructuralTest.class,
                     ConsoleIoStructuralTest.class,
                     MainStructuralTest.class);
+
+    private static final TestSet MUTATION =
+            new TestSet(
+                    "TestSet-Mut",
+                    "Casos de Teste (TestSet-Mut)",
+                    "tabela-testset-mut.md",
+                    "Mutantes Alvo",
+                    ConsoleMutationTest.class);
 
     private final Path outputDirectory;
     private final List<String> generatedFiles = new ArrayList<>();
@@ -107,6 +118,10 @@ public final class ReportGenerator {
         Table structuralTable = buildTestCaseTable(STRUCTURAL, structuralMethods);
         write(STRUCTURAL.fileName, structuralTable.toMarkdown());
 
+        List<Method> mutationMethods = annotatedTestMethodsSortedById(MUTATION);
+        Table mutationTable = buildTestCaseTable(MUTATION, mutationMethods);
+        write(MUTATION.fileName, mutationTable.toMarkdown());
+
         write(
                 "relatorio.md",
                 buildFullReport(
@@ -114,10 +129,12 @@ public final class ReportGenerator {
                         graphImageCreated,
                         decisionTable,
                         functionalTable,
-                        structuralTable));
+                        structuralTable,
+                        mutationTable));
 
         List<Method> allMethods = new ArrayList<>(functionalMethods);
         allMethods.addAll(structuralMethods);
+        allMethods.addAll(mutationMethods);
         checkUniqueIds(allMethods);
         checkEveryClassIsExercisedBy(functionalMethods);
         printSummary();
@@ -227,10 +244,11 @@ public final class ReportGenerator {
 
     // ---------------------------------------------------------------- Tabelas de casos de teste
 
-    // TestSet-Func mostra as classes de equivalência; TestSet-Estr, o requisito estrutural.
+    // TestSet-Func mostra as classes de equivalência; TestSet-Estr e TestSet-Mut, o requisito
+    // (estrutural ou mutantes alvo) guardado em TestCase.requirement.
     private Table buildTestCaseTable(TestSet testSet, List<Method> testCaseMethods) {
         OutcomeCollector outcomes = runTests(testSet);
-        boolean structural = testSet == STRUCTURAL;
+        boolean showsRequirement = testSet.requirementColumn != null;
 
         Table table =
                 new Table(
@@ -238,7 +256,7 @@ public final class ReportGenerator {
                         "ID",
                         "Condições de Entrada",
                         "Saída Esp.",
-                        structural ? "Requisito Estrutural Coberto" : "Classes Eq. Exercitadas",
+                        showsRequirement ? testSet.requirementColumn : "Classes Eq. Exercitadas",
                         "Saída Obtida");
 
         for (Method method : testCaseMethods) {
@@ -248,7 +266,7 @@ public final class ReportGenerator {
                     testCase.id(),
                     testCase.input(),
                     testCase.expected(),
-                    structural ? testCase.requirement() : joinClassNames(testCase.classes()),
+                    showsRequirement ? testCase.requirement() : joinClassNames(testCase.classes()),
                     describeObtainedOutput(testCase, outcome));
         }
         return table;
@@ -338,7 +356,8 @@ public final class ReportGenerator {
             boolean graphImageCreated,
             Table decisionTable,
             Table functionalTable,
-            Table structuralTable) {
+            Table structuralTable,
+            Table mutationTable) {
         StringBuilder report = new StringBuilder();
         report.append("# Artefatos gerados para o relatório\n\n");
         report.append(equivalenceClassTable.toMarkdown()).append('\n');
@@ -352,6 +371,7 @@ public final class ReportGenerator {
         report.append(decisionTable.toMarkdown()).append('\n');
         report.append(functionalTable.toMarkdown()).append('\n');
         report.append(structuralTable.toMarkdown()).append('\n');
+        report.append(mutationTable.toMarkdown()).append('\n');
         return report.toString();
     }
 
@@ -381,12 +401,24 @@ public final class ReportGenerator {
         final String name;
         final String tableTitle;
         final String fileName;
+
+        /**
+         * Cabeçalho da coluna de requisito; null quando a tabela mostra classes de equivalência.
+         */
+        final String requirementColumn;
+
         final Class<?>[] testClasses;
 
-        TestSet(String name, String tableTitle, String fileName, Class<?>... testClasses) {
+        TestSet(
+                String name,
+                String tableTitle,
+                String fileName,
+                String requirementColumn,
+                Class<?>... testClasses) {
             this.name = name;
             this.tableTitle = tableTitle;
             this.fileName = fileName;
+            this.requirementColumn = requirementColumn;
             this.testClasses = testClasses;
         }
     }

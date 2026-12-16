@@ -69,3 +69,12 @@
 | CE04 | ConsoleOutputPrinter sobre um fluxo em memória; printLine("Vez de X") | "Vez de X" seguido de quebra de linha | ConsoleOutputPrinter(PrintStream) e printLine (linhas 14 e 19): nós não executados pelo TestSet-Func | "Vez de X" seguido de quebra de linha |
 | CE05 | Main.main com a entrada padrão "0 0\n1 0\n0 1\n1 1\n0 2\n" | Última linha da saída padrão: "X venceu!" | Main.main (linhas 13 a 15) e os construtores sem argumento de ConsoleInputReader e ConsoleOutputPrinter (linhas 13 e 10): nós não executados pelo TestSet-Func | Última linha da saída padrão: "X venceu!" |
 
+**Casos de Teste (TestSet-Mut)**
+
+| ID | Condições de Entrada | Saída Esp. | Mutantes Alvo | Saída Obtida |
+|---|---|---|---|---|
+| CM01 | \<> (entrada vazia) | Saída exata: título, tabuleiro vazio (cabeçalho, 3 linhas e 2 separadores), "Vez de X. Digite linha e coluna (ex.: 0 2):" e "Entrada encerrada. Partida interrompida." | ConsoleGame.run (título), ConsoleGame.playUntilFinished (desenho antes da jogada), ConsoleGame.playOneTurn (pedido de jogada) e BoardRenderer.render/formatRow com células vazias | Saída exata: título, tabuleiro vazio (cabeçalho, 3 linhas e 2 separadores), "Vez de X. Digite linha e coluna (ex.: 0 2):" e "Entrada encerrada. Partida interrompida." |
+| CM02 | \<X(0,0), O(1,1), X(0,2)> | Último tabuleiro desenhado: "0   X \|   \| X", "1     \| O \|", "2     \|   \|"; depois "Vez de O. Digite linha e coluna (ex.: 0 2):" | BoardRenderer.formatCell (célula com símbolo) e ConsoleGame.playOneTurn (pedido de jogada com O) | Último tabuleiro desenhado: "0   X \|   \| X", "1     \| O \|", "2     \|   \|"; depois "Vez de O. Digite linha e coluna (ex.: 0 2):" |
+| CM03 | \<X(0,0), O(1,0), X(0,1), O(1,1), X(0,2)> | Tabuleiro final desenhado antes do resultado: "0   X \| X \| X", "1   O \| O \|", "2     \|   \|"; depois "X venceu!" | ConsoleGame.showResult (desenho do tabuleiro final) | Tabuleiro final desenhado antes do resultado: "0   X \| X \| X", "1   O \| O \|", "2     \|   \|"; depois "X venceu!" |
+| CM04 | \<"0 0", "0 0"> | Mensagem "Jogada inválida: célula já ocupada"; vez de O | InvalidMoveException (mensagem passada ao construtor) e InvalidMoveException.Reason.getMessage | Mensagem "Jogada inválida: célula já ocupada"; vez de O |
+

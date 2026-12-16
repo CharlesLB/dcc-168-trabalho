@@ -8,7 +8,7 @@ Michel Gomes de Andrade    Matrícula: 201876037
 
 # Especificação do Programa: Jogo da Velha
 
-O Jogo da Velha (Zaslavsky, 1982), também conhecido como Tic-Tac-Toe, é um jogo de estratégia simples disputado entre dois jogadores, representado pelos símbolos “X” e “O”, cujo objetivo é ser o primeiro a formar uma linha com três símbolos iguais, seja na horizontal, vertical ou diagonal em uma matriz de dimensão 3 x 3. Os jogadores se alternam para preencher as células da matriz com os símbolos “X” e “O” respectivamente. O jogo termina em empate se todas as células da matriz forem preenchidas sem um vencedor, ou seja, sem uma linha horizontal, vertical ou diagonal preenchida com seleções iguais.
+O Jogo da Velha (Zaslavsky, 1982), também conhecido como Tic-Tac-Toe, é um jogo de estratégia simples disputado entre dois jogadores, representados pelos símbolos “X” e “O”, cujo objetivo é ser o primeiro a formar uma linha com três símbolos iguais, seja na horizontal, vertical ou diagonal em uma matriz de dimensão 3 x 3. Os jogadores se alternam para preencher as células da matriz com os símbolos “X” e “O” respectivamente. O jogo termina em empate se todas as células da matriz forem preenchidas sem um vencedor, ou seja, sem uma linha horizontal, vertical ou diagonal preenchida com símbolos iguais.
 
 # Detalhes da Implementação
 
@@ -53,7 +53,28 @@ relatórios entregues estão em `docs/reports/parte-2a/` e `docs/reports/parte-2
 No Eclipse: botão direito em `FunctionalSuite` ou `AllTestsSuite` → _Coverage As → JUnit Test_
 (EclEmma) e, com o plugin Baduíno, o mesmo para fluxo de dados.
 
-`scripts/empacotar-entrega.sh` monta o .zip da entrega em `entrega/`.
+## Teste de mutação (Parte III)
+
+PITest 1.17.0 com todos os operadores (`ALL`, Full Mutation) sobre todo o programa:
+
+| Etapa | Conjunto                                  | Comando                                                                                                                                                         |
+| ----- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| III-A | TestSet-Func + TestSet-Estr (26 casos)    | `mvn clean test-compile org.pitest:pitest-maven:mutationCoverage -DtargetTests="br.ufjf.dcc168.tictactoe.functional.*,br.ufjf.dcc168.tictactoe.structural.*"` |
+| III-B | + TestSet-Mut (30 casos)                  | `mvn clean test-compile org.pitest:pitest-maven:mutationCoverage`                                                                                               |
+
+O relatório sai em `target/pit-reports/index.html` (também `mutations.xml` e `mutations.csv`).
+Os relatórios entregues estão em `docs/reports/parte-3a/` (82%, 231 de 282 mutantes mortos) e
+`docs/reports/parte-3b/` (99%, 280 de 282; os 2 vivos são equivalentes). Rode sempre com
+`clean`: classes compiladas pela IDE no `target/` mudam o número de mutantes. A configuração
+(`pom.xml`) executa um mutante por processo, porque um mutante que trava o laço do console
+derrubaria os outros do mesmo lote.
+
+Os prints das páginas HTML do PIT (resumo, pacotes e classes com mutantes vivos) estão em
+`docs/reports/prints-pitest/`.
+
+No Eclipse, com o Pitclipse: botão direito no projeto → _Run As → PIT Mutation Test_.
+
+`scripts/empacotar-entrega.sh <nome-do-zip>` monta o .zip da entrega em `entrega/`.
 
 ## Estrutura
 
@@ -68,8 +89,10 @@ src/main/java/br/ufjf/dcc168/tictactoe/
 src/test/java/br/ufjf/dcc168/tictactoe/
 ├── functional/  Teste Funcional: TestSet-Func (CT01 a CT21), métodos ctNN_...
 ├── structural/  Teste Estrutural: TestSet-Estr (CE01 a CE05), métodos ceNN_...
+├── mutation/    Teste de Mutação: TestSet-Mut (CM01 a CM04), métodos cmNN_...
 └── domain/      base dos testes (não são casos de teste)
-    ├── suites/         FunctionalSuite (II-A), StructuralSuite e AllTestsSuite (II-B)
+    ├── suites/         FunctionalSuite (II-A), StructuralSuite, AllTestsSuite (II-B e III-A),
+    │                   MutationSuite e CompleteSuite (III-B)
     ├── specification/  classes de equivalência e grafo de causa-efeito
     ├── causeeffect/    modelo do grafo, tabela de decisão e exportação para .dot
     ├── report/         @TestCase e ReportGenerator (gera tabelas, .dot e .png)
