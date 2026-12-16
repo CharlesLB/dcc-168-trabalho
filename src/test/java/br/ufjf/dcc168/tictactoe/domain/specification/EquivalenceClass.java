@@ -1,41 +1,45 @@
 package br.ufjf.dcc168.tictactoe.domain.specification;
 
+import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.BOARD;
+import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.CELL;
 import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.COLUMN;
 import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.GAME_STATE;
-import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.INPUT_FORMAT;
-import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.MOVE_RESULT;
 import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.ROW;
-import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.TARGET_CELL;
-import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.WINNING_PLAYER;
+import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.SEQUENCE;
+import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.SYMBOL;
+import static br.ufjf.dcc168.tictactoe.domain.specification.InputCondition.TURN_ALTERNATION;
 
+/** Classes de equivalência da Tabela 1, com o texto literal da tabela. */
 public enum EquivalenceClass {
-    V1(INPUT_FORMAT, "dois inteiros separados por espaço"),
-    I1(INPUT_FORMAT, "quantidade de valores ≠ 2"),
-    I2(INPUT_FORMAT, "valor não inteiro"),
+    V1(ROW, "0 ≤ linha ≤ 2"),
+    I1(ROW, "linha < 0"),
+    I2(ROW, "linha > 2"),
 
-    V2(ROW, "0 ≤ L ≤ 2"),
-    I3(ROW, "L < 0"),
-    I4(ROW, "L > 2"),
+    V2(COLUMN, "0 ≤ coluna ≤ 2"),
+    I3(COLUMN, "coluna < 0"),
+    I4(COLUMN, "coluna > 2"),
 
-    V3(COLUMN, "0 ≤ C ≤ 2"),
-    I5(COLUMN, "C < 0"),
-    I6(COLUMN, "C > 2"),
+    V3(CELL, "célula vazia"),
+    I5(CELL, "célula ocupada"),
 
-    V4(TARGET_CELL, "vazia"),
-    I7(TARGET_CELL, "ocupada"),
+    V4(SYMBOL, "X"),
+    V5(SYMBOL, "O"),
+    I6(SYMBOL, "outro símbolo"),
 
-    V5(GAME_STATE, "em andamento"),
-    I8(GAME_STATE, "encerrada – vitória ou empate"),
+    V6(GAME_STATE, "ATIVO"),
+    I7(GAME_STATE, "VITÓRIA"),
+    I8(GAME_STATE, "EMPATE"),
 
-    V6(MOVE_RESULT, "completa linha horizontal"),
-    V7(MOVE_RESULT, "completa coluna"),
-    V8(MOVE_RESULT, "completa diagonal principal"),
-    V9(MOVE_RESULT, "completa diagonal secundária"),
-    V10(MOVE_RESULT, "preenche a última célula sem formar linha – empate"),
-    V11(MOVE_RESULT, "não completa linha nem preenche o tabuleiro – partida continua"),
+    V7(TURN_ALTERNATION, "Jogada do símbolo após o símbolo oposto"),
+    I9(TURN_ALTERNATION, "Duas jogadas consecutivas do mesmo símbolo"),
 
-    V12(WINNING_PLAYER, "X"),
-    V13(WINNING_PLAYER, "O");
+    V8(SEQUENCE, "3 iguais (vitória)"),
+    I10(SEQUENCE, "sem sequência"),
+
+    V9(BOARD, "vazio"),
+    V10(BOARD, "parcial"),
+    V11(BOARD, "cheio"),
+    I11(BOARD, "estado corrompido (>9)");
 
     private final InputCondition condition;
     private final String description;
@@ -53,7 +57,8 @@ public enum EquivalenceClass {
         return name().startsWith("V");
     }
 
+    /** Como na Tabela 1: "V1: 0 ≤ linha ≤ 2". */
     public String toTableText() {
-        return description + " (" + name() + ")";
+        return name() + ": " + description;
     }
 }

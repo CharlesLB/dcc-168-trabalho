@@ -3,6 +3,7 @@ package br.ufjf.dcc168.tictactoe.console;
 import br.ufjf.dcc168.tictactoe.console.exception.InvalidInputException;
 import br.ufjf.dcc168.tictactoe.domain.Game;
 import br.ufjf.dcc168.tictactoe.domain.GameStatus;
+import br.ufjf.dcc168.tictactoe.domain.Symbol;
 import br.ufjf.dcc168.tictactoe.domain.exception.InvalidMoveException;
 import br.ufjf.dcc168.tictactoe.io.InputReader;
 import br.ufjf.dcc168.tictactoe.io.OutputPrinter;
@@ -45,14 +46,18 @@ public class ConsoleGame {
     }
 
     private void playOneTurn() {
-        printer.printLine(
-                "Vez de " + game.getCurrentPlayer() + ". Digite linha e coluna (ex.: 0 2):");
+        printer.printLine(describeTurn() + " Digite linha, coluna e símbolo (ex.: 0 2 X):");
         String input = reader.readLine();
         try {
-            game.play(MoveParser.parse(input));
+            MoveParser.playOn(game, input);
         } catch (InvalidInputException | InvalidMoveException error) {
-            printer.printLine("Jogada inválida: " + error.getMessage());
+            printer.printLine("Erro: " + error.getMessage());
         }
+    }
+
+    private String describeTurn() {
+        Symbol nextPlayer = game.getNextPlayer();
+        return nextPlayer == null ? "Qualquer símbolo começa." : "Vez de " + nextPlayer + ".";
     }
 
     private String describeResult(GameStatus status) {

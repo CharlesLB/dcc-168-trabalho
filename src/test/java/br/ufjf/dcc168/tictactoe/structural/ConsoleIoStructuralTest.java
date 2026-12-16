@@ -18,9 +18,8 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * TestSet-Estr (Parte II-B): o TestSet-Func roda o console com dublês ({@code ScriptedInputReader}
- * e {@code RecordingOutputPrinter}), então as implementações reais de {@code io} nunca executam.
- * Estes casos usam fluxos em memória no lugar do teclado e da tela.
+ * TestSet-Estr: o TestSet-Func chama o {@code Game} diretamente, então as implementações reais de
+ * {@code io} nunca executam. Estes casos usam fluxos em memória no lugar do teclado e da tela.
  */
 public class ConsoleIoStructuralTest {
 

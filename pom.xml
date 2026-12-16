@@ -41,8 +41,8 @@
 
       <!--
         Cobertura de fluxo de controle (JaCoCo, o mesmo motor do EclEmma):
-          mvn verify -Dtest=FunctionalSuite → Parte II-A (só o TestSet-Func)
-          mvn verify -Dtest=AllTestsSuite   → Parte II-B (TestSet-Func + TestSet-Estr)
+          mvn clean verify -Dtest=FunctionalSuite → só o TestSet-Func
+          mvn clean verify -Dtest=AllTestsSuite   → TestSet-Func + TestSet-Estr
         Relatório em target/site/jacoco/index.html
       -->
       <plugin>
@@ -67,10 +67,10 @@
       </plugin>
 
       <!--
-        Teste de mutação (PITest), Parte III, com todos os operadores (Full Mutation):
-          III-A: mvn clean test-compile org.pitest:pitest-maven:mutationCoverage
+        Teste de mutação (PITest) com todos os operadores (Full Mutation):
+          Func + Estr: mvn clean test-compile org.pitest:pitest-maven:mutationCoverage
                    -DtargetTests="br.ufjf.dcc168.tictactoe.functional.*,br.ufjf.dcc168.tictactoe.structural.*"
-          III-B: mvn clean test-compile org.pitest:pitest-maven:mutationCoverage
+          Todos:       mvn clean test-compile org.pitest:pitest-maven:mutationCoverage
                  (TestSet-Func + TestSet-Estr + TestSet-Mut)
         Relatório em target/pit-reports/index.html. Use sempre clean: classes compiladas pela IDE
         (ecj) no target/ mudam o bytecode e, com ele, o número de mutantes.

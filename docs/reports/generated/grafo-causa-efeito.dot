@@ -1,5 +1,5 @@
 digraph CauseEffect {
-    label="Grafo de Causa-Efeito – Jogada";
+    label="Grafo de Causa-Efeito: jogada";
     labelloc=t;
     rankdir=LR;
     nodesep=0.4;
@@ -12,11 +12,13 @@ digraph CauseEffect {
     { rank=same;
         C1 [shape=box, style=rounded, label="C1\nLinha entre 0 e 2"];
         C2 [shape=box, style=rounded, label="C2\nColuna entre 0 e 2"];
-        C3 [shape=box, style=rounded, label="C3\nPartida em andamento"];
-        C4 [shape=box, style=rounded, label="C4\nCélula escolhida vazia"];
-        C5 [shape=box, style=rounded, label="C5\nJogada completa linha,\ncoluna ou diagonal"];
-        C6 [shape=box, style=rounded, label="C6\nJogada preenche a\núltima célula vazia"];
-        C1 -> C2 -> C3 -> C4 -> C5 -> C6 [style=invis];
+        C3 [shape=box, style=rounded, label="C3\nCélula vazia"];
+        C4 [shape=box, style=rounded, label="C4\nSímbolo é X ou O"];
+        C5 [shape=box, style=rounded, label="C5\nJogo ATIVO"];
+        C6 [shape=box, style=rounded, label="C6\nSímbolo diferente\nda última jogada"];
+        C7 [shape=box, style=rounded, label="C7\nJogada forma\n3 iguais"];
+        C8 [shape=box, style=rounded, label="C8\nJogada enche\no tabuleiro"];
+        C1 -> C2 -> C3 -> C4 -> C5 -> C6 -> C7 -> C8 [style=invis];
     }
 
     // Nós intermediários
@@ -25,33 +27,46 @@ digraph CauseEffect {
 
     // Efeitos
     { rank=same;
-        E1 [shape=box, style="rounded,bold", label="E1\nRejeita: posição\nfora do tabuleiro"];
-        E2 [shape=box, style="rounded,bold", label="E2 ∧\nRejeita: partida\njá encerrada"];
-        E3 [shape=box, style="rounded,bold", label="E3 ∧\nRejeita: célula ocupada"];
-        E4 [shape=box, style="rounded,bold", label="E4 ∧\nJogador da vez vence"];
-        E5 [shape=box, style="rounded,bold", label="E5 ∧\nPartida termina\nempatada"];
-        E6 [shape=box, style="rounded,bold", label="E6 ∧\nVez passa ao\nadversário"];
-        E1 -> E2 -> E3 -> E4 -> E5 -> E6 [style=invis];
+        E1 [shape=box, style="rounded,bold", label="E1\nErro: Posição inválida"];
+        E2 [shape=box, style="rounded,bold", label="E2 ∧\nErro: Símbolo inválido"];
+        E3 [shape=box, style="rounded,bold", label="E3 ∧\nErro: Jogo finalizado"];
+        E4 [shape=box, style="rounded,bold", label="E4 ∧\nErro: Fora do turno"];
+        E5 [shape=box, style="rounded,bold", label="E5 ∧\nErro: Célula ocupada"];
+        E6 [shape=box, style="rounded,bold", label="E6 ∧\nVitória; jogo finaliza"];
+        E7 [shape=box, style="rounded,bold", label="E7 ∧\nEmpate; jogo finaliza"];
+        E8 [shape=box, style="rounded,bold", label="E8 ∧\nAceita; turno alterna"];
+        E1 -> E2 -> E3 -> E4 -> E5 -> E6 -> E7 -> E8 [style=invis];
     }
 
     // Arestas
     C1 -> N1;
     C2 -> N1;
     N1 -> N2;
-    C3 -> N2;
     C4 -> N2;
+    C5 -> N2;
+    C6 -> N2;
+    C3 -> N2;
     N1 -> E1 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
     N1 -> E2;
-    C3 -> E2 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
+    C4 -> E2 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
     N1 -> E3;
-    C3 -> E3;
-    C4 -> E3 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
-    N2 -> E4;
+    C4 -> E3;
+    C5 -> E3 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
+    N1 -> E4;
+    C4 -> E4;
     C5 -> E4;
-    N2 -> E5;
-    C5 -> E5 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
+    C6 -> E4 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
+    N1 -> E5;
+    C4 -> E5;
+    C5 -> E5;
     C6 -> E5;
+    C3 -> E5 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
     N2 -> E6;
-    C5 -> E6 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
-    C6 -> E6 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
+    C7 -> E6;
+    N2 -> E7;
+    C7 -> E7 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
+    C8 -> E7;
+    N2 -> E8;
+    C7 -> E8 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
+    C8 -> E8 [style=dashed, headlabel="~", labeldistance=2.2, labelangle=25, labelfontsize=16];
 }

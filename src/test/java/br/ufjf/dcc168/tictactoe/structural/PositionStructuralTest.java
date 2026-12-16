@@ -8,8 +8,8 @@ import br.ufjf.dcc168.tictactoe.domain.report.TestCase;
 import org.junit.Test;
 
 /**
- * TestSet-Estr (Parte II-B): {@code Position.toString} é o único método de {@code domain} que o
- * TestSet-Func não executa, porque nenhum caso da Parte I mostra uma posição na tela.
+ * TestSet-Estr: {@code Position.toString} é o único método de {@code domain} que o TestSet-Func não
+ * executa, porque nenhum caso funcional mostra uma posição na tela.
  */
 public class PositionStructuralTest {
 

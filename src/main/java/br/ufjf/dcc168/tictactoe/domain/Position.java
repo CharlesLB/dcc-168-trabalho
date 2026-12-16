@@ -5,7 +5,7 @@ import br.ufjf.dcc168.tictactoe.domain.exception.InvalidMoveException.Reason;
 
 /**
  * Como a validação acontece na construção, uma posição fora do tabuleiro é rejeitada antes de
- * chegar ao Game, mesmo com a partida encerrada (D8).
+ * qualquer outra verificação da jogada. A linha é verificada antes da coluna.
  */
 public final class Position {
 
@@ -13,8 +13,11 @@ public final class Position {
     private final int column;
 
     public Position(int row, int column) {
-        if (isOutOfBounds(row) || isOutOfBounds(column)) {
-            throw new InvalidMoveException(Reason.POSITION_OUT_OF_BOUNDS);
+        if (isOutOfBounds(row)) {
+            throw new InvalidMoveException(Reason.ROW_OUT_OF_BOUNDS);
+        }
+        if (isOutOfBounds(column)) {
+            throw new InvalidMoveException(Reason.COLUMN_OUT_OF_BOUNDS);
         }
         this.row = row;
         this.column = column;

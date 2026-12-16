@@ -1,25 +1,37 @@
-**Tabela 2 – Casos de Teste (TestSet-Func)**
+**Casos de Teste (TestSet-Func): CT-PCE, CT-AVL e CT-GCE**
 
 | ID | Condições de Entrada | Saída Esp. | Classes Eq. Exercitadas | Saída Obtida |
 |---|---|---|---|---|
-| CT01 | \<X(0,0), O(1,0), X(0,1), O(1,1), X(0,2)> | X_WINS (linha 0); mensagem "X venceu!" | V1, V2, V3, V4, V5, V6, V12 | X_WINS (linha 0); mensagem "X venceu!" |
-| CT02 | \<X(0,0), O(0,2), X(1,0), O(1,2), X(2,1), O(2,2)> | O_WINS (coluna 2); mensagem "O venceu!" | V1, V2, V3, V4, V5, V7, V13 | O_WINS (coluna 2); mensagem "O venceu!" |
-| CT03 | \<X(0,0), O(0,1), X(1,1), O(0,2), X(2,2)> | X_WINS (diagonal principal) | V1, V2, V3, V4, V5, V8, V12 | X_WINS (diagonal principal) |
-| CT04 | \<X(0,2), O(0,0), X(1,1), O(0,1), X(2,0)> | X_WINS (diagonal secundária) | V1, V2, V3, V4, V5, V9, V12 | X_WINS (diagonal secundária) |
-| CT05 | \<X(0,0), O(0,1), X(0,2), O(1,1), X(1,0), O(2,0), X(2,1), O(1,2), X(2,2)> | DRAW; mensagem "Empate!" | V1, V2, V3, V4, V5, V10 | DRAW; mensagem "Empate!" |
-| CT06 | \<X(0,2), O(0,1), X(1,1), O(2,0), X(2,1), O(1,0), X(0,0), O(1,2), X(2,2)> | X_WINS (diagonal principal na 9ª jogada), não DRAW | V1, V2, V3, V4, V5, V8, V12 | X_WINS (diagonal principal na 9ª jogada), não DRAW |
-| CT07 | \<X(1,1)> | IN_PROGRESS; X jogou primeiro; vez de O | V1, V2, V3, V4, V5, V11 | IN_PROGRESS; X jogou primeiro; vez de O |
-| CT08 | \<X(0,0), O(0,2), X(2,0), O(2,2)> | IN_PROGRESS; as 4 jogadas aceitas; vez de X | V1, V2, V3, V4, V5, V11 | IN_PROGRESS; as 4 jogadas aceitas; vez de X |
-| CT09 | \<X(−1,0)> | Rejeitada: POSITION_OUT_OF_BOUNDS; tabuleiro vazio; vez de X | V1, I3, V3 | Rejeitada: POSITION_OUT_OF_BOUNDS; tabuleiro vazio; vez de X |
-| CT10 | \<X(3,0)> | Rejeitada: POSITION_OUT_OF_BOUNDS; tabuleiro vazio; vez de X | V1, I4, V3 | Rejeitada: POSITION_OUT_OF_BOUNDS; tabuleiro vazio; vez de X |
-| CT11 | \<X(0,−1)> | Rejeitada: POSITION_OUT_OF_BOUNDS; tabuleiro vazio; vez de X | V1, V2, I5 | Rejeitada: POSITION_OUT_OF_BOUNDS; tabuleiro vazio; vez de X |
-| CT12 | \<X(0,3)> | Rejeitada: POSITION_OUT_OF_BOUNDS; tabuleiro vazio; vez de X | V1, V2, I6 | Rejeitada: POSITION_OUT_OF_BOUNDS; tabuleiro vazio; vez de X |
-| CT13 | \<X(0,0), O(0,0)> | 2ª jogada rejeitada: CELL_OCCUPIED; célula (0,0) continua com X; vez de O | V1, V2, V3, I7, V5 | 2ª jogada rejeitada: CELL_OCCUPIED; célula (0,0) continua com X; vez de O |
-| CT14 | jogadas do CT01 + \<O(2,2)> | Rejeitada: GAME_ALREADY_FINISHED; resultado continua X_WINS | V1, V2, V3, V4, I8 | Rejeitada: GAME_ALREADY_FINISHED; resultado continua X_WINS |
-| CT15 | jogadas do CT05 + \<X(0,0)> | Rejeitada: GAME_ALREADY_FINISHED (não CELL_OCCUPIED); resultado continua DRAW | V1, V2, V3, I7, I8 | Rejeitada: GAME_ALREADY_FINISHED (não CELL_OCCUPIED); resultado continua DRAW |
-| CT16 | jogadas do CT01 + \<O(3,3)> | Rejeitada: POSITION_OUT_OF_BOUNDS (não GAME_ALREADY_FINISHED); resultado continua X_WINS | V1, I4, I6, I8 | Rejeitada: POSITION_OUT_OF_BOUNDS (não GAME_ALREADY_FINISHED); resultado continua X_WINS |
-| CT17 | \<"a 1"> | Mensagem "Jogada inválida: 'a' não é um número"; tabuleiro vazio; vez de X | I2 | Mensagem "Jogada inválida: 'a' não é um número"; tabuleiro vazio; vez de X |
-| CT18 | \<"1"> | Mensagem "Jogada inválida: informe exatamente dois números"; tabuleiro vazio; vez de X | I1 | Mensagem "Jogada inválida: informe exatamente dois números"; tabuleiro vazio; vez de X |
-| CT19 | \<"1 1 1"> | Mensagem "Jogada inválida: informe exatamente dois números"; tabuleiro vazio; vez de X | I1 | Mensagem "Jogada inválida: informe exatamente dois números"; tabuleiro vazio; vez de X |
-| CT20 | \<""> (linha vazia) | Mensagem "Jogada inválida: informe exatamente dois números"; tabuleiro vazio; vez de X | I1 | Mensagem "Jogada inválida: informe exatamente dois números"; tabuleiro vazio; vez de X |
-| CT21 | \<"  1   1  "> (espaços extras) | Jogada aceita em (1,1); IN_PROGRESS; vez de O | V1, V2, V3, V4, V5, V11 | Jogada aceita em (1,1); IN_PROGRESS; vez de O |
+| CT-PCE-01 | L=0, C=0, X, turno=X, célula=vazia estado=ATIVO | Jogada aceita; atualiza tabuleiro[0][0]=X | V1, V2, V4, V7, V3, V6 | Jogada aceita; atualiza tabuleiro[0][0]=X |
+| CT-PCE-02 | L=2, C=2, O, turno=O, célula=vazia estado=ATIVO | Jogada aceita; atualiza tabuleiro[2][2]=O | V1, V2, V5, V7, V3, V6 | Jogada aceita; atualiza tabuleiro[2][2]=O |
+| CT-PCE-03 | L=1, C=1, X, turno=X, célula=vazia estado=ATIVO | Jogada aceita; atualiza tabuleiro[1][1]=X | V1, V2, V4, V7, V3, V6 | Jogada aceita; atualiza tabuleiro[1][1]=X |
+| CT-PCE-04 | L=-1, C=0, X, turno=X | Erro: Linha inválida | I1, V2 | Erro: Linha inválida |
+| CT-PCE-05 | L=3, C=2, X, turno=X | Erro: Linha inválida | I2, V2 | Erro: Linha inválida |
+| CT-PCE-06 | L=1, C=-1, X, turno=X | Erro: Coluna inválida | V1, I3 | Erro: Coluna inválida |
+| CT-PCE-07 | L=1, C=3, X, turno=X | Erro: Coluna inválida | V1, I4 | Erro: Coluna inválida |
+| CT-PCE-08 | L=0, C=0, X, turno=X, célula=X | Erro: Célula ocupada | V1, V2, V4, V7, I5 | Erro: Célula ocupada |
+| CT-PCE-09 | L=0, C=0, X, turno=X, célula=O | Erro: Célula ocupada | V1, V2, V4, V7, I5 | Erro: Célula ocupada |
+| CT-PCE-10 | L=1, C=1, *, turno válido, célula=vazia | Erro: Símbolo inválido | V1, V2, I6 | Erro: Símbolo inválido |
+| CT-PCE-11 | L=1, C=1, O, turno=X, célula=vazia | Erro: Fora do turno | V1, V2, V5, I9 | Erro: Fora do turno |
+| CT-PCE-12 | L=1, C=1, X, turno=X, estado=VITÓRIA | Erro: Jogo finalizado | V1, V2, V4, I7, V10 | Erro: Jogo finalizado |
+| CT-PCE-13 | L=1, C=1, X, turno=X, estado=EMPATE | Erro: Jogo finalizado | V1, V2, V4, I8, V11 | Erro: Jogo finalizado |
+| CT-PCE-14 | L=0, C=0, O, turno=O, célula=vazia, 8 jogadas anteriores | Jogada aceita; resultado: Empate (tabuleiro cheio) | V1, V2, V5, V7, V3, V10 | Jogada aceita; resultado: Empate (tabuleiro cheio) |
+| CT-AVL-01 | (L=0,C=0) | Jogada aceita | V1, V2 | Jogada aceita |
+| CT-AVL-02 | (L=2,C=2) | Jogada aceita | V1, V2 | Jogada aceita |
+| CT-AVL-03 | (L=-1,C=-1) | Jogada inválida | I1, I3 | Jogada inválida |
+| CT-AVL-04 | (L=3,C=3) | Jogada inválida | I2, I4 | Jogada inválida |
+| CT-AVL-05 | (X,L=1,C=1) (estado=célula vazia) | Jogada aceita | V3 | Jogada aceita |
+| CT-AVL-06 | (X,L=1,C=1) (estado=célula ocupada) | Jogada inválida | I5 | Jogada inválida |
+| CT-AVL-07 | (X,L=1,C=1,O) (estado=tabuleiro vazio) | Jogada aceita | V4 | Jogada aceita |
+| CT-AVL-08 | (Z,L=1,C=1,O) (estado=tabuleiro vazio) | Jogada inválida, Símbolo inválido | I6 | Jogada inválida, Símbolo inválido |
+| CT-GCE-01 | L=0,C=0,X,turno=X,vazio,ATIVO | Aceita; turno alterna | V1, V2, V3, V4, V6, V7 | Aceita; turno alterna |
+| CT-GCE-02 | células (n,0), (n,1), (n,2) preenchidas com o mesmo símbolo para qualquer n tal que 0\<=n\<=2 | Vitória; jogo finaliza | V8 | Vitória; jogo finaliza |
+| CT-GCE-03 | células (0,n), (1,n), (2,n) preenchidas com o mesmo símbolo para qualquer n tal que 0\<=n\<=2 | Vitória; jogo finaliza | V8 | Vitória; jogo finaliza |
+| CT-GCE-04 | células (0,0), (1,1), (2,2) preenchidas com o mesmo símbolo | Vitória; jogo finaliza | V8 | Vitória; jogo finaliza |
+| CT-GCE-05 | células (0,2), (1,1), (2,0) preenchidas com o mesmo símbolo | Vitória; jogo finaliza | V8 | Vitória; jogo finaliza |
+| CT-GCE-06 | L=0, C=2,O (sem 3 iguais) | Empate; jogo finaliza | V11 | Empate; jogo finaliza |
+| CT-GCE-07 | L=-1, C=0,X | Erro: Posição inválida | I1 | Erro: Posição inválida |
+| CT-GCE-08 | L=0, C=0 (já=X), X | Erro: Célula ocupada | I5 | Erro: Célula ocupada |
+| CT-GCE-09 | L=0, C=0,*,válido | Erro: Símbolo inválido | I6 | Erro: Símbolo inválido |
+| CT-GCE-10 | L=0, C=0,O,turno=X | Erro: Fora do turno | I9 | Erro: Fora do turno |
+| CT-GCE-11 | L=1, C=1,X,estado=VITÓRIA | Erro: Jogo finalizado | I7 | Erro: Jogo finalizado |

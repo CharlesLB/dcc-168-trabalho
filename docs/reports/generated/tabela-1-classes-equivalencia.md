@@ -1,11 +1,12 @@
-**Tabela 1 – Classes de Equivalência**
+**Tabela 1: Classes de Equivalência**
 
 | Condição de Entrada | Classes de Equivalência Válidas | Classes de Equivalência Inválidas |
 |---|---|---|
-| Formato da entrada | dois inteiros separados por espaço (V1) | quantidade de valores ≠ 2 (I1) e valor não inteiro (I2) |
-| Linha (L) | 0 ≤ L ≤ 2 (V2) | L \< 0 (I3) e L > 2 (I4) |
-| Coluna (C) | 0 ≤ C ≤ 2 (V3) | C \< 0 (I5) e C > 2 (I6) |
-| Célula escolhida | vazia (V4) | ocupada (I7) |
-| Estado da partida | em andamento (V5) | encerrada – vitória ou empate (I8) |
-| Resultado da jogada válida | completa linha horizontal (V6), completa coluna (V7), completa diagonal principal (V8), completa diagonal secundária (V9), preenche a última célula sem formar linha – empate (V10) e não completa linha nem preenche o tabuleiro – partida continua (V11) | – |
-| Jogador que completa a linha | X (V12) e O (V13) | – |
+| C1: Linha | V1: 0 ≤ linha ≤ 2 | I1: linha \< 0, I2: linha > 2 |
+| C2: Coluna | V2: 0 ≤ coluna ≤ 2 | I3: coluna \< 0, I4: coluna > 2 |
+| C3: Célula (par ordenado linha e coluna) | V3: célula vazia | I5: célula ocupada |
+| C4: Símbolo | V4: X, V5: O | I6: outro símbolo |
+| C5: Estado do Jogo | V6: ATIVO | I7: VITÓRIA, I8: EMPATE |
+| C6: Alternância de jogadas | V7: Jogada do símbolo após o símbolo oposto | I9: Duas jogadas consecutivas do mesmo símbolo |
+| C7: Sequência | V8: 3 iguais (vitória) | I10: sem sequência |
+| C8: Tabuleiro | V9: vazio, V10: parcial, V11: cheio | I11: estado corrompido (>9) |

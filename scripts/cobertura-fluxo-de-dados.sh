@@ -2,7 +2,7 @@
 # Cobertura de fluxo de dados (critério todos-os-usos) com o BA-DUA, o motor do Baduíno.
 #
 # Uso: scripts/cobertura-fluxo-de-dados.sh <Suite> <pasta-de-saída>
-#   ex.: scripts/cobertura-fluxo-de-dados.sh FunctionalSuite docs/reports/parte-2a/baduino
+#   ex.: scripts/cobertura-fluxo-de-dados.sh FunctionalSuite docs/reports/cobertura-testset-func/baduino
 #
 # O BA-DUA 0.8.0 é baixado do Maven Central para target/ba-dua (não é dependência do projeto).
 # Usa instrumentação offline porque o modo agente (-javaagent) derruba o JDK 21+.

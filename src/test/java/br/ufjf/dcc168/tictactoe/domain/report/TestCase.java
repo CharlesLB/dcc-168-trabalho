@@ -26,7 +26,8 @@ public @interface TestCase {
     /**
      * Coluna "Requisito Estrutural Coberto" (TestSet-Estr): o nó, ramo ou par def-uso que o
      * TestSet-Func não cobre e que o caso passa a cobrir. No TestSet-Mut, coluna "Mutantes Alvo": o
-     * código cujos mutantes sobreviveram à Parte III-A e que o caso passa a matar.
+     * código cujos mutantes sobreviveram ao TestSet-Func e ao TestSet-Estr e que o caso passa a
+     * matar.
      */
     String requirement() default "";
 }

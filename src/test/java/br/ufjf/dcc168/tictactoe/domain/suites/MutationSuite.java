@@ -6,7 +6,7 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
-/** TestSet-Mut isolado (CM01 a CM04), os casos acrescentados na Parte III-B. */
+/** TestSet-Mut isolado (CM01 a CM05), os casos acrescentados para matar os mutantes vivos. */
 @RunWith(Suite.class)
 @SuiteClasses({ConsoleMutationTest.class})
 public class MutationSuite {}

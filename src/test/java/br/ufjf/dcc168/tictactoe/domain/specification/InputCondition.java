@@ -1,17 +1,15 @@
 package br.ufjf.dcc168.tictactoe.domain.specification;
 
-/**
- * A ordem das constantes é a ordem das linhas da Tabela 1. As duas últimas são classes de saída:
- * particionam o domínio pelas saídas distintas que o programa deve produzir.
- */
+/** Condições de entrada da Tabela 1, na ordem das linhas da tabela. */
 public enum InputCondition {
-    INPUT_FORMAT("Formato da entrada"),
-    ROW("Linha (L)"),
-    COLUMN("Coluna (C)"),
-    TARGET_CELL("Célula escolhida"),
-    GAME_STATE("Estado da partida"),
-    MOVE_RESULT("Resultado da jogada válida"),
-    WINNING_PLAYER("Jogador que completa a linha");
+    ROW("C1: Linha"),
+    COLUMN("C2: Coluna"),
+    CELL("C3: Célula (par ordenado linha e coluna)"),
+    SYMBOL("C4: Símbolo"),
+    GAME_STATE("C5: Estado do Jogo"),
+    TURN_ALTERNATION("C6: Alternância de jogadas"),
+    SEQUENCE("C7: Sequência"),
+    BOARD("C8: Tabuleiro");
 
     private final String description;
 

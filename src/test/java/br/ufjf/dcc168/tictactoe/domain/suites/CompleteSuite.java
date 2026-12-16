@@ -4,7 +4,7 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
-/** TestSet-Func + TestSet-Estr + TestSet-Mut: o conjunto final, medido na Parte III-B. */
+/** TestSet-Func + TestSet-Estr + TestSet-Mut: o conjunto final, usado na mutação final. */
 @RunWith(Suite.class)
 @SuiteClasses({FunctionalSuite.class, StructuralSuite.class, MutationSuite.class})
 public class CompleteSuite {}

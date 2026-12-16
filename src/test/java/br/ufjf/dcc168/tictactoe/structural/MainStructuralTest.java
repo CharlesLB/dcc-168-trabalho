@@ -16,9 +16,8 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * TestSet-Estr (Parte II-B): {@code Main} é o único ponto do programa ligado a {@code System.in} e
- * {@code System.out}. Para executá-lo, o caso troca os dois por fluxos em memória e os devolve no
- * fim.
+ * TestSet-Estr: {@code Main} é o único ponto do programa ligado a {@code System.in} e {@code
+ * System.out}. Para executá-lo, o caso troca os dois por fluxos em memória e os devolve no fim.
  */
 public class MainStructuralTest {
 
@@ -41,7 +40,7 @@ public class MainStructuralTest {
 
     @TestCase(
             id = "CE05",
-            input = "Main.main com a entrada padrão \"0 0\\n1 0\\n0 1\\n1 1\\n0 2\\n\"",
+            input = "Main.main com a entrada padrão \"0 0 X\\n1 0 O\\n0 1 X\\n1 1 O\\n0 2 X\\n\"",
             expected = "Última linha da saída padrão: \"X venceu!\"",
             requirement =
                     "Main.main (linhas 13 a 15) e os construtores sem argumento de"
@@ -51,7 +50,7 @@ public class MainStructuralTest {
     public void ce05_mainWithXWinningGame_printsXWins() throws Exception {
         System.setIn(
                 new ByteArrayInputStream(
-                        "0 0\n1 0\n0 1\n1 1\n0 2\n".getBytes(StandardCharsets.UTF_8)));
+                        "0 0 X\n1 0 O\n0 1 X\n1 1 O\n0 2 X\n".getBytes(StandardCharsets.UTF_8)));
 
         Main.main(new String[0]);
 

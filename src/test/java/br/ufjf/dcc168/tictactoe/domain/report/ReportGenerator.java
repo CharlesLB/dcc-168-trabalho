@@ -9,10 +9,10 @@ import br.ufjf.dcc168.tictactoe.domain.causeeffect.Node;
 import br.ufjf.dcc168.tictactoe.domain.specification.CauseEffectSpecification;
 import br.ufjf.dcc168.tictactoe.domain.specification.EquivalenceClass;
 import br.ufjf.dcc168.tictactoe.domain.specification.InputCondition;
-import br.ufjf.dcc168.tictactoe.functional.ConsoleFunctionalTest;
 import br.ufjf.dcc168.tictactoe.functional.GameFunctionalTest;
 import br.ufjf.dcc168.tictactoe.mutation.ConsoleMutationTest;
 import br.ufjf.dcc168.tictactoe.structural.ConsoleIoStructuralTest;
+import br.ufjf.dcc168.tictactoe.structural.ConsoleStructuralTest;
 import br.ufjf.dcc168.tictactoe.structural.MainStructuralTest;
 import br.ufjf.dcc168.tictactoe.structural.PositionStructuralTest;
 
@@ -59,11 +59,10 @@ public final class ReportGenerator {
     private static final TestSet FUNCTIONAL =
             new TestSet(
                     "TestSet-Func",
-                    "Tabela 2 – Casos de Teste (TestSet-Func)",
+                    "Casos de Teste (TestSet-Func): CT-PCE, CT-AVL e CT-GCE",
                     "tabela-2-testset-func.md",
                     null,
-                    GameFunctionalTest.class,
-                    ConsoleFunctionalTest.class);
+                    GameFunctionalTest.class);
 
     private static final TestSet STRUCTURAL =
             new TestSet(
@@ -73,7 +72,8 @@ public final class ReportGenerator {
                     "Requisito Estrutural Coberto",
                     PositionStructuralTest.class,
                     ConsoleIoStructuralTest.class,
-                    MainStructuralTest.class);
+                    MainStructuralTest.class,
+                    ConsoleStructuralTest.class);
 
     private static final TestSet MUTATION =
             new TestSet(
@@ -145,7 +145,7 @@ public final class ReportGenerator {
     private Table buildEquivalenceClassTable() {
         Table table =
                 new Table(
-                        "Tabela 1 – Classes de Equivalência",
+                        "Tabela 1: Classes de Equivalência",
                         "Condição de Entrada",
                         "Classes de Equivalência Válidas",
                         "Classes de Equivalência Inválidas");
@@ -166,19 +166,8 @@ public final class ReportGenerator {
                         .filter(eqClass -> eqClass.isValid() == valid)
                         .map(EquivalenceClass::toTableText)
                         .collect(Collectors.toList());
-        return classTexts.isEmpty() ? "–" : joinWithAnd(classTexts);
-    }
-
-    /**
-     * Junta os itens como na Tabela 1 da Parte I: vírgula entre eles e " e " antes do último. Ex.:
-     * "a (V6), b (V7) e c (V8)".
-     */
-    static String joinWithAnd(List<String> items) {
-        int lastIndex = items.size() - 1;
-        if (lastIndex == 0) {
-            return items.get(0);
-        }
-        return String.join(", ", items.subList(0, lastIndex)) + " e " + items.get(lastIndex);
+        // Como na Tabela 1: "I1: linha < 0, I2: linha > 2".
+        return classTexts.isEmpty() ? "-" : String.join(", ", classTexts);
     }
 
     // ---------------------------------------------------------------- Grafo de causa-efeito
@@ -210,7 +199,7 @@ public final class ReportGenerator {
         for (int i = 0; i < rules.size(); i++) {
             headers[i + 1] = "R" + (i + 1);
         }
-        Table table = new Table("Tabela de Decisão – Grafo de Causa-Efeito", headers);
+        Table table = new Table("Tabela de Decisão: Grafo de Causa-Efeito", headers);
 
         List<Node> causes = decisionTable.getCauses();
         for (int causeIndex = 0; causeIndex < causes.size(); causeIndex++) {
@@ -239,7 +228,7 @@ public final class ReportGenerator {
     }
 
     private static String describe(Node node) {
-        return node.getId() + " – " + node.getDescription().replace("\n", " ");
+        return node.getId() + ": " + node.getDescription().replace("\n", " ");
     }
 
     // ---------------------------------------------------------------- Tabelas de casos de teste
@@ -295,11 +284,22 @@ public final class ReportGenerator {
                 }
             }
         }
-        annotated.sort(Comparator.comparingInt(ReportGenerator::idNumber));
+        annotated.sort(
+                Comparator.comparingInt(ReportGenerator::idGroup)
+                        .thenComparingInt(ReportGenerator::idNumber));
         return annotated;
     }
 
-    // Ordena pelo número do ID, para CT2 vir antes de CT10.
+    // Ordem das tabelas do TestSet-Func: CT-PCE, depois CT-AVL, depois CT-GCE.
+    private static final List<String> ID_GROUPS = Arrays.asList("CT-PCE", "CT-AVL", "CT-GCE");
+
+    private static int idGroup(Method method) {
+        String id = method.getAnnotation(TestCase.class).id();
+        String prefix = id.replaceAll("-?\\d+$", "");
+        return ID_GROUPS.contains(prefix) ? ID_GROUPS.indexOf(prefix) : ID_GROUPS.size();
+    }
+
+    // Dentro do grupo, ordena pelo número do ID, para CT2 vir antes de CT10.
     private static int idNumber(Method method) {
         String digits = method.getAnnotation(TestCase.class).id().replaceAll("\\D", "");
         return digits.isEmpty() ? Integer.MAX_VALUE : Integer.parseInt(digits);
@@ -315,7 +315,7 @@ public final class ReportGenerator {
             case PASSED:
                 return testCase.expected();
             case FAILED:
-                return "FALHOU – " + outcome.getFailureMessage();
+                return "FALHOU: " + outcome.getFailureMessage();
             default:
                 return "Não executado";
         }
@@ -332,7 +332,8 @@ public final class ReportGenerator {
         }
     }
 
-    // A Parte I exige que o conjunto funcional exercite todas as classes de equivalência.
+    // A especificação de teste exige que o conjunto funcional exercite todas as classes de
+    // equivalência.
     private void checkEveryClassIsExercisedBy(List<Method> testCaseMethods) {
         Set<EquivalenceClass> notExercised = EnumSet.allOf(EquivalenceClass.class);
         for (TestCase testCase : testCasesOf(testCaseMethods)) {

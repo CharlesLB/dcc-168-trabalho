@@ -5,8 +5,9 @@ import static org.junit.Assert.assertTrue;
 
 import br.ufjf.dcc168.tictactoe.console.ConsoleGame;
 import br.ufjf.dcc168.tictactoe.domain.Game;
+import br.ufjf.dcc168.tictactoe.domain.Position;
+import br.ufjf.dcc168.tictactoe.domain.Symbol;
 import br.ufjf.dcc168.tictactoe.domain.report.TestCase;
-import br.ufjf.dcc168.tictactoe.domain.support.Moves;
 import br.ufjf.dcc168.tictactoe.domain.support.RecordingOutputPrinter;
 import br.ufjf.dcc168.tictactoe.domain.support.ScriptedInputReader;
 
@@ -16,23 +17,21 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * TestSet-Mut (Parte III-B): o TestSet-Func e o TestSet-Estr conferem o resultado das jogadas e as
- * mensagens de erro de entrada, mas nenhum caso confere o tabuleiro desenhado, o título, o pedido
- * de jogada nem a mensagem de uma jogada rejeitada pelo domínio. Por isso os mutantes de {@code
- * BoardRenderer}, de parte de {@code ConsoleGame} e da mensagem de {@code InvalidMoveException}
- * sobreviveram na Parte III-A. Os casos abaixo conferem o texto exato da saída (SPEC, seção 8.4, e
- * o formato do tabuleiro documentado em {@code BoardRenderer}).
+ * TestSet-Mut: casos criados para matar os mutantes que sobreviveram ao TestSet-Func e ao
+ * TestSet-Estr. Quase todos estão na apresentação do console (tabuleiro, título, pedido de jogada),
+ * que os outros casos executam sem conferir. As saídas esperadas vêm da especificação e do formato
+ * de desenho do console, não da execução do programa.
  */
 public class ConsoleMutationTest {
 
     private static final String TITLE = "Jogo da Velha";
     private static final String COLUMN_HEADER = "    0   1   2";
     private static final String ROW_SEPARATOR = "   ---+---+---";
-    private static final String X_PROMPT = "Vez de X. Digite linha e coluna (ex.: 0 2):";
-    private static final String O_PROMPT = "Vez de O. Digite linha e coluna (ex.: 0 2):";
+    private static final String FIRST_PROMPT =
+            "Qualquer símbolo começa. Digite linha, coluna e símbolo (ex.: 0 2 X):";
+    private static final String O_PROMPT = "Vez de O. Digite linha, coluna e símbolo (ex.: 0 2 X):";
     private static final String END_OF_INPUT = "Entrada encerrada. Partida interrompida.";
 
-    private final Game game = new Game();
     private final RecordingOutputPrinter printer = new RecordingOutputPrinter();
 
     @TestCase(
@@ -40,17 +39,18 @@ public class ConsoleMutationTest {
             input = "<> (entrada vazia)",
             expected =
                     "Saída exata: título, tabuleiro vazio (cabeçalho, 3 linhas e 2 separadores),"
-                            + " \"Vez de X. Digite linha e coluna (ex.: 0 2):\" e \"Entrada"
-                            + " encerrada. Partida interrompida.\"",
+                            + " \"Qualquer símbolo começa. Digite linha, coluna e símbolo (ex.: 0 2"
+                            + " X):\" e \"Entrada encerrada. Partida interrompida.\"",
             requirement =
-                    "ConsoleGame.run (título), ConsoleGame.playUntilFinished (desenho antes da"
-                            + " jogada), ConsoleGame.playOneTurn (pedido de jogada) e"
-                            + " BoardRenderer.render/formatRow com células vazias")
+                    "ConsoleGame.run (título e fim da entrada), ConsoleGame.playUntilFinished"
+                            + " (desenho antes da jogada), ConsoleGame.playOneTurn e describeTurn"
+                            + " (pedido da primeira jogada), BoardRenderer.render e formatRow com"
+                            + " células vazias")
     @Test
-    public void cm01_emptyInput_printsTitleEmptyBoardAndPrompt() {
+    public void cm01_emptyInput_printsTitleEmptyBoardAndFirstPrompt() {
         runConsoleWith();
 
-        assertEquals(
+        List<String> expected =
                 Arrays.asList(
                         TITLE,
                         COLUMN_HEADER,
@@ -59,25 +59,26 @@ public class ConsoleMutationTest {
                         "1     |   |",
                         ROW_SEPARATOR,
                         "2     |   |",
-                        X_PROMPT,
-                        END_OF_INPUT),
-                printer.getLines());
+                        FIRST_PROMPT,
+                        END_OF_INPUT);
+        assertEquals(expected, printer.getLines());
     }
 
     @TestCase(
             id = "CM02",
-            input = "<X(0,0), O(1,1), X(0,2)>",
+            input = "<\"0 0 X\", \"1 1 O\", \"0 2 X\">",
             expected =
                     "Último tabuleiro desenhado: \"0   X |   | X\", \"1     | O |\", \"2     |  "
-                            + " |\"; depois \"Vez de O. Digite linha e coluna (ex.: 0 2):\"",
+                            + " |\"; depois \"Vez de O. Digite linha, coluna e símbolo (ex.: 0 2"
+                            + " X):\"",
             requirement =
-                    "BoardRenderer.formatCell (célula com símbolo) e ConsoleGame.playOneTurn"
-                            + " (pedido de jogada com O)")
+                    "BoardRenderer.formatCell (célula com símbolo) e ConsoleGame.describeTurn"
+                            + " (pedido de jogada com o próximo símbolo)")
     @Test
-    public void cm02_threeMoves_drawsSymbolsInTheirCells() {
-        runConsoleWith("0 0", "1 1", "0 2");
+    public void cm02_threeMoves_drawsSymbolsAndAsksForO() {
+        runConsoleWith("0 0 X", "1 1 O", "0 2 X");
 
-        assertEquals(
+        List<String> expected =
                 Arrays.asList(
                         COLUMN_HEADER,
                         "0   X |   | X",
@@ -86,22 +87,22 @@ public class ConsoleMutationTest {
                         ROW_SEPARATOR,
                         "2     |   |",
                         O_PROMPT,
-                        END_OF_INPUT),
-                lastLines(8));
+                        END_OF_INPUT);
+        assertEquals(expected, lastLines(expected.size()));
     }
 
     @TestCase(
             id = "CM03",
-            input = "<X(0,0), O(1,0), X(0,1), O(1,1), X(0,2)>",
+            input = "<\"0 0 X\", \"1 0 O\", \"0 1 X\", \"1 1 O\", \"0 2 X\">",
             expected =
                     "Tabuleiro final desenhado antes do resultado: \"0   X | X | X\", \"1   O |"
                             + " O |\", \"2     |   |\"; depois \"X venceu!\"",
             requirement = "ConsoleGame.showResult (desenho do tabuleiro final)")
     @Test
     public void cm03_xWins_drawsFinalBoardBeforeResult() {
-        runConsoleWith(Moves.asTypedLines(Moves.X_WINS_ROW_0));
+        runConsoleWith("0 0 X", "1 0 O", "0 1 X", "1 1 O", "0 2 X");
 
-        assertEquals(
+        List<String> expected =
                 Arrays.asList(
                         COLUMN_HEADER,
                         "0   X | X | X",
@@ -109,27 +110,43 @@ public class ConsoleMutationTest {
                         "1   O | O |",
                         ROW_SEPARATOR,
                         "2     |   |",
-                        "X venceu!"),
-                lastLines(7));
+                        "X venceu!");
+        assertEquals(expected, lastLines(expected.size()));
     }
 
     @TestCase(
             id = "CM04",
-            input = "<\"0 0\", \"0 0\">",
-            expected = "Mensagem \"Jogada inválida: célula já ocupada\"; vez de O",
+            input = "<\"0 0 X\", \"0 0 O\">",
+            expected = "Mensagem \"Erro: Célula ocupada\"; vez de O",
             requirement =
                     "InvalidMoveException (mensagem passada ao construtor) e"
                             + " InvalidMoveException.Reason.getMessage")
     @Test
-    public void cm04_occupiedCellOnConsole_showsCellOccupiedMessage() {
-        runConsoleWith("0 0", "0 0");
+    public void cm04_occupiedCellOnConsole_printsCellOccupied() {
+        runConsoleWith("0 0 X", "0 0 O");
 
-        assertTrue(printer.getLines().contains("Jogada inválida: célula já ocupada"));
-        assertEquals(O_PROMPT, printer.getLines().get(printer.getLines().size() - 2));
+        List<String> lines = printer.getLines();
+        assertTrue(lines.contains("Erro: Célula ocupada"));
+        assertEquals(O_PROMPT, lines.get(lines.size() - 2));
     }
 
-    private void runConsoleWith(String... typedLines) {
-        new ConsoleGame(game, new ScriptedInputReader(typedLines), printer).run();
+    @TestCase(
+            id = "CM05",
+            input = "<\"  0 0 X\"> (espaços antes da jogada)",
+            expected = "Jogada aceita em (0,0); vez de O",
+            requirement = "MoveParser.playOn (remoção dos espaços nas pontas com trim)")
+    @Test
+    public void cm05_leadingSpaces_moveAccepted() {
+        Game game = runConsoleWith("  0 0 X");
+
+        assertEquals(Symbol.X, game.getBoard().getSymbolAt(new Position(0, 0)));
+        assertEquals(Symbol.O, game.getNextPlayer());
+    }
+
+    private Game runConsoleWith(String... lines) {
+        Game game = new Game();
+        new ConsoleGame(game, new ScriptedInputReader(lines), printer).run();
+        return game;
     }
 
     private List<String> lastLines(int count) {
